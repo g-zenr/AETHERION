@@ -78,10 +78,15 @@ export function visitRoyalHall(hero: Hero): Hero {
 
 export function promoteGuild(hero: Hero): Hero {
   if (hero.region !== 'aureth') return log(hero, 'Guild promotions take place in Aureth.');
-  if (hero.guildRank !== 'F') return log(hero, 'Further guild rank trials are not implemented in this prototype.');
-  if (!hero.questDone || hero.level < 3 || hero.victories < 3)
-    return log(hero, 'E-rank trial requires level 3, three victories and The Ashbound Trail completed.');
-  return log({ ...hero, guildRank: 'E' }, 'Guild promotion: E-RANK APPRENTICE. The royal hall will admit you.');
+  const ranks = ['F','E','D','C','B','A','S','SS'] as const;
+  const index = ranks.indexOf(hero.guildRank);
+  if (index >= ranks.length - 1) return log(hero, 'You have reached the highest guild rank.');
+  const levels = [3,10,20,35,50,70,90];
+  const wins = [3,15,35,70,120,200,350];
+  const rank = ranks[index + 1];
+  if (!hero.questDone || hero.level < levels[index] || hero.victories < wins[index])
+    return log(hero, rank + '-rank requires level ' + levels[index] + ', ' + wins[index] + ' victories and The Ashbound Trail completed.');
+  return log({ ...hero, guildRank: rank }, 'Guild promotion: ' + rank + '-RANK.');
 }
 
 /** One abstract dungeon encounter. Boss patterns, procedural rooms and loot items are later milestones. */
@@ -91,7 +96,7 @@ export function runDungeon(hero: Hero, difficulty: DungeonDifficulty): Hero {
   if (hero.region !== 'crypt') return log(hero, 'Travel to the Forgotten Crypt first.');
   if (hero.level < rules.level)
     return log(hero, difficulty + ' difficulty requires level ' + rules.level + '.');
-  if (hero.hp < rules.damage)
+  if (hero.hp <= rules.damage)
     return log(hero, 'You need more health before challenging the crypt.');
   const ward = (hero.weapon === 'Steel Blade' ? 2 : 0) +
     (hero.skillUnlocked ? 3 : 0) + (hero.faith === 'Aurelion' ? 2 : 0);
