@@ -8,6 +8,11 @@
     type Hero, type HeroClass, type RegionId,
   } from './game/state';
   import { currentBackend, loadNativeRules } from './game/engine';
+  import {
+    buySteelBlade, learnDefensiveSkill, prayAtTemple, buyScroll, readScroll,
+    tradePotion, speakGuard, visitRoyalHall, promoteGuild, runDungeon,
+    FAITHS, type Faith, type DungeonDifficulty
+  } from './game/systems';
 
   let hero = $state<Hero | null>(null);
   let chosenClass = $state<HeroClass>('Warrior');
@@ -16,6 +21,8 @@
   let viewport: HTMLDivElement;
   let scene: Awaited<ReturnType<typeof createWorld>> | null = null;
   let resetConfirm = $state(false);
+  let selectedFaith = $state<Faith>('Aurelion');
+  let selectedDifficulty = $state<DungeonDifficulty>('Easy');
 
   onMount(() => {
     let alive = true;
@@ -77,7 +84,7 @@
       <section class="world-card" aria-label="Game world">
         <div class="world-bar"><span>✧ {hero ? REGIONS[hero.region].name : 'Aureth Village'}</span><span>THE MORTAL REALM</span></div>
         <div class="world-viewport" bind:this={viewport} aria-label="Stylized fantasy region with a character and buildings"></div>
-        <div class="world-caption">{hero ? REGIONS[hero.region].subtitle : 'Your story begins here.'}</div>
+        <div class="world-caption">{hero ? REGIONS[hero.region].subtitle : 'Your story begins here.'} · Move with WASD, arrow keys or tap the map</div>
       </section>
 
       <aside class="side-panel">
@@ -98,12 +105,13 @@
           <section class="panel character">
             <span class="eyebrow">ADVENTURER PROFILE</span>
             <div class="character-title"><h2>{hero.name}</h2><span class="rank">F-RANK</span></div>
-            <p>Level {hero.level} {hero.heroClass} · Local save</p>
+            <p>Level {hero.level} {hero.heroClass} · {hero.guildRank}-rank guild · Local save</p>
+            <p>Weapon: {hero.weapon} · Faith: {hero.faith} {hero.skillUnlocked ? "· Iron Resolve" : ""}</p>
             <div class="stat-top"><span>Health</span><strong>{hero.hp} / {hero.maxHp}</strong></div>
             <div class="meter"><div class="hp-fill" style:width={(100 * hero.hp / hero.maxHp) + '%'}></div></div>
             <div class="stat-top"><span>Experience</span><strong>{hero.level === 100 ? 'MAX' : hero.xp + ' / ' + xpRequired(hero.level)}</strong></div>
             <div class="meter"><div class="xp-fill" style:width={(hero.level === 100 ? 100 : 100 * hero.xp / xpRequired(hero.level)) + '%'}></div></div>
-            <div class="resource-row"><span>✧ {hero.gold} Gold</span><span>♢ {hero.potions} Potions</span><span>⚔ {hero.victories} Wins</span></div>
+            <div class="resource-row"><span>✧ {hero.gold} Gold</span><span>♢ {hero.potions} Potions</span><span>✒ {hero.scrolls} Scrolls</span><span>⚔ {hero.victories} Wins</span></div>
           </section>
           <section class="panel">
             <span class="eyebrow">WORLD TRAVEL</span>
@@ -124,6 +132,39 @@
               <button onclick={() => act(rest)}>Rest at Inn · 10g</button>
               <button onclick={daily}>Daily Guild Supply</button>
             </div>
+          </section>
+          <section class="panel">
+            <span class="eyebrow">CITY SERVICES</span>
+            <h3>Guild, Shops & Royal Hall</h3>
+            <div class="action-grid">
+              <button onclick={() => act(buySteelBlade)}>Armorer · Steel Blade · 80g</button>
+              <button onclick={() => act(learnDefensiveSkill)}>Academy · Iron Resolve · 60g</button>
+              <button onclick={() => act(buyScroll)}>Scroll Vendor · 35g</button>
+              <button onclick={() => act(readScroll)}>Use Renewal Scroll</button>
+              <button onclick={() => act(tradePotion)}>Market · Sell Potion · +10g</button>
+              <button onclick={() => act(promoteGuild)}>Request Guild Promotion</button>
+              <button onclick={() => act(speakGuard)}>Speak to Captain Veyne</button>
+              <button onclick={() => act(visitRoyalHall)}>Enter Royal Hall</button>
+            </div>
+          </section>
+          <section class="panel">
+            <span class="eyebrow">TEMPLE OF THE SEVEN</span>
+            <label for="faith-choice">Choose a fictional deity</label>
+            <select id="faith-choice" bind:value={selectedFaith}>
+              {#each FAITHS as faith}<option value={faith}>{faith}</option>{/each}
+            </select>
+            <button class="primary full" onclick={() => act(h => prayAtTemple(h, selectedFaith))}>Make Offering · 15g</button>
+          </section>
+          <section class="panel">
+            <span class="eyebrow">DUNGEON EXPLORATION</span>
+            <h3>The Forgotten Crypt</h3>
+            <p>Prototype encounter tiers. Rooms, boss patterns and actual loot inventory are planned features.</p>
+            <label for="dungeon-difficulty">Difficulty</label>
+            <select id="dungeon-difficulty" bind:value={selectedDifficulty}>
+              <option>Easy</option><option>Normal</option><option>Hard</option><option>Nightmare</option>
+            </select>
+            <button class="primary full" onclick={() => act(h => runDungeon(h, selectedDifficulty))}>Attempt Crypt Encounter</button>
+            <p>Completed: {Object.values(hero.dungeonClears).reduce((a, b) => a + b, 0)} run(s)</p>
           </section>
           <section class="panel quest">
             <span class="eyebrow">QUEST JOURNAL</span>
