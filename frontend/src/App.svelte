@@ -3,7 +3,7 @@
   import { createWorld } from './world';
   import {
     CLASSES, REGIONS, createHero, loadHero, saveHero, deleteHero,
-    xpRequired, talkElira, talkTarin, travel, battle,
+    parseHero, xpRequired, talkElira, talkTarin, travel, battle,
     buyPotion, drinkPotion, rest, claimDaily,
     type Hero, type HeroClass, type RegionId,
   } from './game/state';
@@ -55,6 +55,30 @@
   function reset(): void {
     if (!resetConfirm) { resetConfirm = true; return; }
     deleteHero(); hero = null; resetConfirm = false; scene?.setRegion('aureth');
+  }
+  let saveNotice = $state('');
+  function exportSave(): void {
+    if (!hero) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(hero, null, 2)], {type:'application/json'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'aetherion-save.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  async function importSave(event: Event): Promise<void> {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (file.size > 100000) { saveNotice = 'Save file is too large.'; return; }
+    try {
+      const next = parseHero(await file.text());
+      if (!next) { saveNotice = 'Invalid or unsupported save.'; return; }
+      if (hero && !window.confirm('Replace your current local character with this save?')) return;
+      commit(next);
+      saveNotice = 'Character imported.';
+    } catch { saveNotice = 'Unable to read save file.'; }
   }
   function daily(): void {
     act(h => claimDaily(h, new Date().toISOString().slice(0, 10)));
@@ -178,6 +202,13 @@
       </aside>
     </div>
 
+    <section class="panel">
+      <h3>Chronicle backups</h3>
+      {#if hero}<button onclick={exportSave}>Export character save</button>{/if}
+      <label for="save-import">Import character save</label>
+      <input id="save-import" type="file" accept=".json,application/json" onchange={importSave} />
+      <p aria-live="polite">{saveNotice}</p>
+    </section>
     <div class="bottom-grid">
       <section class="panel journal">
         <span class="eyebrow">CHRONICLE LOG</span>
