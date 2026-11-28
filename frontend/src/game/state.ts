@@ -150,7 +150,7 @@ export function loadHero(): Hero | null {
       !Number.isFinite(v.hp) || !Number.isFinite(v.maxHp) ||
       (v.maxHp ?? 0) <= 0 || (v.hp ?? -1) < 0 || (v.hp ?? 0) > (v.maxHp ?? 0) ||
       !Number.isInteger(v.potions) || (v.potions ?? -1) < 0 ||
-      !Object.prototype.hasOwnProperty.call(REGIONS, v.region) ||
+      (typeof v.region !== 'string' || !Object.prototype.hasOwnProperty.call(REGIONS, v.region)) ||
       !Array.isArray(v.log) || v.log.some(x => typeof x !== 'string')) return null;
     return {
       ...createHero(v.name, v.heroClass as HeroClass),
