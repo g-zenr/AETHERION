@@ -6,14 +6,14 @@ Updated: 2026-11-29
 
 - [x] Repository identified and baseline inspected (empty on 2026-11-29).
 - [x] Project canon, design rules, AI instructions and architecture documents authored.
-- [x] Initial frontend and simple original procedural visual presentation committed.
-- [x] C++ native core starter and WASM build scripts committed.
-- [x] GitHub Actions test/build workflow authored.
+- [x] Initial frontend and original procedural PixiJS visuals, keyboard/tap movement and responsive character UI committed.
+- [x] C++20 native rules starter and optional WASM build script committed; gameplay remains mostly in TypeScript.
+- [x] GitHub Actions native tests, Svelte type-check, Vitest, build, dependency audit, and content validator authored and passed.
 - [x] Frontend dependencies installed in GitHub Actions and production build confirmed (CI run 46178378951).
 - [x] Native C++ compile/tests executed against committed repository in CI (run 46178378951).
 - [ ] Emscripten WASM build executed and integrated end-to-end (currently optional and unverified).
 - [ ] Browser Playwright smoke test executed.
-- [ ] Full gameplay systems, original sprite art, fully written campaign, localization, audio and all expansions.
+- [ ] Full gameplay systems, original animated sprite art, fully written campaign, localization, audio and all expansions. City services and dungeon tiers are **early prototypes only**.
 - [ ] Public hosting deployment.
 
 ## Scope / honesty
@@ -31,6 +31,8 @@ The first delivered client is an **interactive vertical-slice prototype**, not t
 7. Add breadth only after repeatable performance, content and regression gates.
 
 ## CI evidence
+
+- **Latest successfully tested gameplay commit:** https://github.com/g-zenr/AETHERION/actions/runs/46178649480 (native + frontend passing).
 
 - Passed full native and frontend CI: https://github.com/g-zenr/AETHERION/actions/runs/46178378951
 - Newer documentation-only commits may trigger additional CI runs; confirm current head before release.
