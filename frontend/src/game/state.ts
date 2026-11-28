@@ -15,6 +15,7 @@ export interface Hero {
   potions: number;
   scrolls: number;
   relics: number;
+  bankGold: number;
   weapon: string;
   skillUnlocked: boolean;
   faith: string;
@@ -47,7 +48,7 @@ export function createHero(name: string, heroClass: HeroClass): Hero {
   return {
     schema: 1, name: sanitized || 'Wanderer', heroClass, level: 1,
     xp: 0, gold: 100, hp: 100, maxHp: 100, potions: 2,
-    scrolls: 0, relics: 0, weapon: 'Apprentice Blade', skillUnlocked: false, faith: 'Unaffiliated', guildRank: 'F', dungeonClears: {},
+    scrolls: 0, relics: 0, bankGold: 0, weapon: 'Apprentice Blade', skillUnlocked: false, faith: 'Unaffiliated', guildRank: 'F', dungeonClears: {},
     region: 'aureth', questStarted: false, questDone: false,
     scoutDefeated: false, victories: 0, lastDailyClaim: '',
     log: ['You awaken beneath the silver moon. The guild awaits.'],
@@ -184,6 +185,7 @@ export function parseHero(raw: string): Hero | null {
       lastDailyClaim: typeof v.lastDailyClaim === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.lastDailyClaim) ? v.lastDailyClaim : '',
       name: v.name.slice(0, 24).replace(/[<>]/g, ''),
       log: (v.log as string[]).slice(0, 16).map(x => x.slice(0, 250)),
+      bankGold: Number.isSafeInteger(v.bankGold) && (v.bankGold ?? -1) >= 0 ? v.bankGold as number : 0,
       relics: Number.isSafeInteger(v.relics) && (v.relics ?? -1) >= 0 ? v.relics as number : 0,
       scrolls: Number.isInteger(v.scrolls) && (v.scrolls ?? 0) >= 0 && (v.scrolls ?? 0) <= 1000 ? v.scrolls as number : 0,
       weapon: typeof v.weapon === 'string' && v.weapon.length <= 50 ? v.weapon : 'Apprentice Blade',
