@@ -29,6 +29,30 @@ export async function createWorld(host: HTMLElement): Promise<World> {
   let currentRegion: RegionId = 'aureth';
   let time = 0;
   let destroyed = false;
+  const held = new Set<string>();
+  let moveTarget: { x: number; y: number } | null = null;
+  let playerX = host.clientWidth / 2;
+  let playerY = host.clientHeight * .73;
+  const movementKeys = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
+  const editable = (target: EventTarget | null): boolean => {
+    return target instanceof HTMLElement && (target.isContentEditable ||
+      ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(target.tagName));
+  };
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (editable(event.target)) return;
+    const key = event.key.toLowerCase();
+    if (movementKeys.has(key)) { held.add(key); event.preventDefault(); }
+  };
+  const onKeyUp = (event: KeyboardEvent): void => { held.delete(event.key.toLowerCase()); };
+  const onBlur = (): void => { held.clear(); };
+  const onMapTap = (event: PointerEvent): void => {
+    const rect = app.canvas.getBoundingClientRect();
+    moveTarget = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  };
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onBlur);
+  app.canvas.addEventListener('pointerdown', onMapTap);
 
   const addTree = (x: number, y: number, size = 1): void => {
     const tree = new Graphics();
@@ -88,13 +112,32 @@ export async function createWorld(host: HTMLElement): Promise<World> {
       x: w / 2, y: 24, anchor: { x: .5, y: 0 },
     });
     scenery.addChild(caption);
-    hero.x = w / 2;
-    hero.y = h * .73;
+    playerX = w / 2;
+    playerY = h * .73;
+    hero.x = playerX;
+    hero.y = playerY;
   }
 
   const tick = (ticker: { deltaTime: number }): void => {
-    time += Math.min(ticker.deltaTime, 2);
-    hero.y = host.clientHeight * .73 + Math.sin(time * .045) * 2;
+    const step = Math.min(ticker.deltaTime, 2);
+    time += step;
+    const horiz = Number(held.has('d') || held.has('arrowright')) -
+      Number(held.has('a') || held.has('arrowleft'));
+    const vert = Number(held.has('s') || held.has('arrowdown')) -
+      Number(held.has('w') || held.has('arrowup'));
+    let vx = horiz, vy = vert;
+    if (vx !== 0 || vy !== 0) moveTarget = null;
+    else if (moveTarget) {
+      const dx = moveTarget.x - playerX, dy = moveTarget.y - playerY;
+      const distance = Math.hypot(dx, dy);
+      if (distance < 4) moveTarget = null;
+      else { vx = dx / distance; vy = dy / distance; }
+    }
+    const magnitude = Math.hypot(vx, vy) || 1;
+    playerX = Math.max(18, Math.min(host.clientWidth - 18, playerX + vx / magnitude * 2.8 * step));
+    playerY = Math.max(host.clientHeight * .33, Math.min(host.clientHeight - 24, playerY + vy / magnitude * 2.8 * step));
+    hero.x = playerX;
+    hero.y = playerY + Math.sin(time * .045) * (vx || vy ? 2.5 : 1.0);
     hero.rotation = Math.sin(time * .025) * .02;
   };
   app.ticker.add(tick);
@@ -105,6 +148,10 @@ export async function createWorld(host: HTMLElement): Promise<World> {
       if (destroyed) return;
       destroyed = true;
       app.ticker.remove(tick);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      app.canvas.removeEventListener('pointerdown', onMapTap);
       app.destroy(true, { children: true });
     },
   };
