@@ -5,11 +5,10 @@ frontend/.svelte-kit/
 build/
 cmake-build-*/
 .DS_Store
-.env
-.env.*
 !.env.example
 *.log
 coverage/
 frontend/public/wasm/*.wasm
 frontend/public/wasm/*.mjs
 frontend/public/wasm/*.js
+config.bat

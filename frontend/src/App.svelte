@@ -10,7 +10,7 @@
   import { currentBackend, loadNativeRules } from './game/engine';
   import {
     buySteelBlade, learnDefensiveSkill, prayAtTemple, buyScroll, readScroll,
-    tradePotion, sellRelic, speakGuard, visitRoyalHall, promoteGuild, runDungeon,
+    tradePotion, sellRelic, transferGold, speakGuard, visitRoyalHall, promoteGuild, runDungeon,
     FAITHS, type Faith, type DungeonDifficulty
   } from './game/systems';
 
@@ -191,6 +191,14 @@
             </select>
             <button class="primary full" onclick={() => act(h => runDungeon(h, selectedDifficulty))}>Attempt Crypt Encounter</button>
             <p>Completed: {Object.values(hero.dungeonClears).reduce((a, b) => a + b, 0)} run(s)</p>
+          </section>
+          <section class="panel">
+            <h3>Aureth Bank</h3>
+            <p>Stored gold: {hero.bankGold}</p>
+            <div class="action-grid">
+              <button onclick={() => act(h => transferGold(h, 25, 'deposit'))}>Deposit 25 gold</button>
+              <button onclick={() => act(h => transferGold(h, 25, 'withdraw'))}>Withdraw 25 gold</button>
+            </div>
           </section>
           <section class="panel quest">
             <span class="eyebrow">QUEST JOURNAL</span>
