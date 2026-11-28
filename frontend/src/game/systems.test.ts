@@ -79,3 +79,21 @@ describe('Advanced guild progression', () => {
     expect(runDungeon(h,'Easy').victories).toBe(0);
   });
 });
+
+describe('Persistent dungeon loot', () => {
+  it('awards relics on eligible rolls and preserves them in saves', async () => {
+    const {parseHero} = await import('./state');
+    const hero = {...createHero('Arin','Warrior'), level:4, region:'crypt' as const, victories:0};
+    const cleared = runDungeon(hero,'Easy');
+    expect(cleared.relics).toBe(1);
+    expect(parseHero(JSON.stringify(cleared))?.relics).toBe(1);
+  });
+  it('sells only owned relics in town', async () => {
+    const {sellRelic} = await import('./systems');
+    const hero = {...createHero('Arin','Warrior'), relics:1};
+    const sold = sellRelic(hero);
+    expect(sold.relics).toBe(0);
+    expect(sold.gold).toBe(145);
+    expect(sellRelic(sold).gold).toBe(145);
+  });
+});
