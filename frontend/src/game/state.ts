@@ -13,6 +13,12 @@ export interface Hero {
   hp: number;
   maxHp: number;
   potions: number;
+  scrolls: number;
+  weapon: string;
+  skillUnlocked: boolean;
+  faith: string;
+  guildRank: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'SS';
+  dungeonClears: Record<string, number>;
   region: RegionId;
   questStarted: boolean;
   questDone: boolean;
@@ -40,6 +46,7 @@ export function createHero(name: string, heroClass: HeroClass): Hero {
   return {
     schema: 1, name: sanitized || 'Wanderer', heroClass, level: 1,
     xp: 0, gold: 100, hp: 100, maxHp: 100, potions: 2,
+    scrolls: 0, weapon: 'Apprentice Blade', skillUnlocked: false, faith: 'Unaffiliated', guildRank: 'F', dungeonClears: {},
     region: 'aureth', questStarted: false, questDone: false,
     scoutDefeated: false, victories: 0, lastDailyClaim: '',
     log: ['You awaken beneath the silver moon. The guild awaits.'],
@@ -89,7 +96,8 @@ export function battle(hero: Hero): Hero {
   const isScout = hero.region === 'moonwood' && !hero.scoutDefeated;
   const enemy = isScout ? 'Ashbound Scout' : hero.region === 'crypt' ? 'Crypt Guardian' : 'Moonwood Wolf';
   const danger = hero.region === 'crypt' ? 32 : isScout ? 18 : 12;
-  const armor = hero.heroClass === 'Paladin' || hero.heroClass === 'Warrior' ? 5 : 0;
+  const armor = (hero.heroClass === 'Paladin' || hero.heroClass === 'Warrior' ? 5 : 0) +
+    (hero.weapon === 'Steel Blade' ? 2 : 0) + (hero.faith === 'Aurelion' ? 2 : 0);
   const taken = Math.max(3, danger - armor - Math.floor(hero.level / 3));
   const remaining = Math.max(1, hero.hp - taken);
   let next: Hero = {
@@ -157,6 +165,12 @@ export function loadHero(): Hero | null {
       ...v,
       name: v.name.slice(0, 24).replace(/[<>]/g, ''),
       log: (v.log as string[]).slice(0, 16).map(x => x.slice(0, 250)),
+      scrolls: Number.isInteger(v.scrolls) && (v.scrolls ?? 0) >= 0 && (v.scrolls ?? 0) <= 1000 ? v.scrolls as number : 0,
+      weapon: typeof v.weapon === 'string' && v.weapon.length <= 50 ? v.weapon : 'Apprentice Blade',
+      skillUnlocked: v.skillUnlocked === true,
+      faith: typeof v.faith === 'string' && v.faith.length <= 50 ? v.faith : 'Unaffiliated',
+      guildRank: (['F','E','D','C','B','A','S','SS'] as string[]).includes(String(v.guildRank)) ? v.guildRank as Hero['guildRank'] : 'F',
+      dungeonClears: {},
     };
   } catch { return null; }
 }
