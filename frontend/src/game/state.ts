@@ -57,7 +57,7 @@ function message(hero: Hero, line: string): Hero {
   return { ...hero, log: [line, ...hero.log].slice(0, 16) };
 }
 
-function grant(hero: Hero, xp: number, gold: number): Hero {
+export function grant(hero: Hero, xp: number, gold: number): Hero {
   let next: Hero = { ...hero, gold: hero.gold + gold, xp: hero.xp + xp };
   while (next.level < MAX_LEVEL && next.xp >= xpRequired(next.level)) {
     next = { ...next, xp: next.xp - xpRequired(next.level), level: next.level + 1, maxHp: next.maxHp + 12 };
@@ -97,7 +97,8 @@ export function battle(hero: Hero): Hero {
   const enemy = isScout ? 'Ashbound Scout' : hero.region === 'crypt' ? 'Crypt Guardian' : 'Moonwood Wolf';
   const danger = hero.region === 'crypt' ? 32 : isScout ? 18 : 12;
   const armor = (hero.heroClass === 'Paladin' || hero.heroClass === 'Warrior' ? 5 : 0) +
-    (hero.weapon === 'Steel Blade' ? 2 : 0) + (hero.faith === 'Aurelion' ? 2 : 0);
+    (hero.weapon === 'Steel Blade' ? 2 : 0) + (hero.faith === 'Aurelion' ? 2 : 0) +
+    (hero.skillUnlocked ? 3 : 0);
   const taken = Math.max(3, danger - armor - Math.floor(hero.level / 3));
   const remaining = Math.max(1, hero.hp - taken);
   let next: Hero = {
@@ -170,7 +171,11 @@ export function loadHero(): Hero | null {
       skillUnlocked: v.skillUnlocked === true,
       faith: typeof v.faith === 'string' && v.faith.length <= 50 ? v.faith : 'Unaffiliated',
       guildRank: (['F','E','D','C','B','A','S','SS'] as string[]).includes(String(v.guildRank)) ? v.guildRank as Hero['guildRank'] : 'F',
-      dungeonClears: {},
+      dungeonClears: v.dungeonClears && typeof v.dungeonClears === 'object' && !Array.isArray(v.dungeonClears)
+        ? Object.fromEntries(Object.entries(v.dungeonClears)
+          .filter(([key, value]) => ['Easy', 'Normal', 'Hard', 'Nightmare'].includes(key) &&
+            Number.isInteger(value) && value >= 0 && value <= 1000000).slice(0, 4))
+        : {},
     };
   } catch { return null; }
 }
