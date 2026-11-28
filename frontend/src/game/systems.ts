@@ -105,9 +105,14 @@ export function runDungeon(hero: Hero, difficulty: DungeonDifficulty): Hero {
   const roll = (hero.level * 31 + hero.victories * 67 + runCount * 101) % 100;
   const itemDropped = roll < rules.itemChance;
   let next: Hero = { ...hero, hp: hero.hp - taken, victories: hero.victories + 1,
-    dungeonClears: { ...hero.dungeonClears, [difficulty]: runCount + 1 } };
+    relics: hero.relics + Number(itemDropped), dungeonClears: { ...hero.dungeonClears, [difficulty]: runCount + 1 } };
   next = award(next, rules.xp, rules.gold);
   return log(next, 'Forgotten Crypt (' + difficulty + ') clear #' + (runCount + 1) +
     ': ' + rules.xp + ' XP, ' + rules.gold + ' gold, ' + taken +
-    ' damage.' + (itemDropped ? ' A lost relic fragment was discovered (journal only).' : ''));
+    ' damage.' + (itemDropped ? ' A lost relic fragment was added to your inventory.' : ''));
+}
+
+export function sellRelic(hero: Hero): Hero {
+  if (hero.region !== 'aureth' || hero.relics < 1) return log(hero, 'Visit the market with a relic to trade.');
+  return log({...hero, relics: hero.relics - 1, gold: hero.gold + 45}, 'Sold a relic fragment for 45 gold.');
 }
