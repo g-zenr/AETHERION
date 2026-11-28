@@ -34,3 +34,21 @@ describe('Progression safeguards', () => {
     expect(claimDaily(hero, '2026-11-28').gold).toBe(hero.gold);
   });
 });
+
+describe('Save validation', () => {
+  it('round trips a character and rejects malformed saves', async () => {
+    const {parseHero} = await import('./state');
+    const hero = createHero('Arin','Mage');
+    expect(parseHero(JSON.stringify(hero))).toEqual(hero);
+    expect(parseHero('{')).toBeNull();
+    expect(parseHero(JSON.stringify({...hero, gold:-1}))).toBeNull();
+    expect(parseHero(' '.repeat(100001))).toBeNull();
+  });
+  it('normalizes invalid quest flags and rejects unknown fields', async () => {
+    const {parseHero} = await import('./state');
+    const hero = createHero('Arin','Mage');
+    const loaded = parseHero(JSON.stringify({...hero,questDone:'yes',extra:'unknown'}));
+    expect(loaded?.questDone).toBe(false);
+    expect(loaded).not.toHaveProperty('extra');
+  });
+});
