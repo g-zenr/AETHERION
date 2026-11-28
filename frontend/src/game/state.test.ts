@@ -18,3 +18,19 @@ describe('RPG foundation rules',()=>{
  it('gates difficult dungeons',()=>{const h=createHero('Arin','Paladin');expect(travel(h,'crypt').region).toBe('aureth');});
  it('restores hp at a gold cost',()=>{const h={...createHero('Arin','Warrior'),hp:10};const next=rest(h);expect(next.hp).toBe(next.maxHp);expect(next.gold).toBe(90);});
 });
+
+describe('Progression safeguards', () => {
+  it('does not award victory or rewards on lethal damage', () => {
+    const hero = { ...travel(createHero('Arin', 'Warrior'), 'moonwood'), hp: 1 };
+    const defeated = battle(hero);
+    expect(defeated.hp).toBe(0);
+    expect(defeated.gold).toBe(hero.gold);
+    expect(defeated.xp).toBe(hero.xp);
+    expect(defeated.victories).toBe(hero.victories);
+    expect(defeated.scoutDefeated).toBe(false);
+  });
+  it('rejects backward daily claims', () => {
+    const hero = claimDaily(createHero('Arin', 'Mage'), '2026-11-29');
+    expect(claimDaily(hero, '2026-11-28').gold).toBe(hero.gold);
+  });
+});
