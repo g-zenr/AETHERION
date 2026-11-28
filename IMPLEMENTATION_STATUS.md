@@ -9,9 +9,9 @@ Updated: 2026-11-29
 - [x] Initial frontend and simple original procedural visual presentation committed.
 - [x] C++ native core starter and WASM build scripts committed.
 - [x] GitHub Actions test/build workflow authored.
-- [ ] Frontend dependencies actually installed and production build confirmed.
-- [ ] Native C++ compile/tests executed against committed repository in CI.
-- [ ] Emscripten WASM build executed and integrated end-to-end.
+- [x] Frontend dependencies installed in GitHub Actions and production build confirmed (CI run 46178378951).
+- [x] Native C++ compile/tests executed against committed repository in CI (run 46178378951).
+- [ ] Emscripten WASM build executed and integrated end-to-end (currently optional and unverified).
 - [ ] Browser Playwright smoke test executed.
 - [ ] Full gameplay systems, original sprite art, fully written campaign, localization, audio and all expansions.
 - [ ] Public hosting deployment.
@@ -29,3 +29,9 @@ The first delivered client is an **interactive vertical-slice prototype**, not t
 5. Develop consistent sprites, animation metadata, texture atlases, provenance.
 6. Ship a polished level 1–5 chapter with branching dialogue, a real dungeon, quests, loot, saves.
 7. Add breadth only after repeatable performance, content and regression gates.
+
+## CI evidence
+
+- Passed full native and frontend CI: https://github.com/g-zenr/AETHERION/actions/runs/46178378951
+- Newer documentation-only commits may trigger additional CI runs; confirm current head before release.
+- This passing build establishes compilation and unit tests, **not** visual inspection or completed gameplay.
