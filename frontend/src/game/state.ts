@@ -148,7 +148,11 @@ export function saveHero(hero: Hero): void {
 export function loadHero(): Hero | null {
   let raw: string | null = null;
   try { raw = localStorage.getItem(SAVE_KEY); } catch { return null; }
-  if (!raw) return null;
+  return raw ? parseHero(raw) : null;
+}
+
+export function parseHero(raw: string): Hero | null {
+  if (raw.length > 100000) return null;
   try {
     const value: unknown = JSON.parse(raw);
     if (!value || typeof value !== 'object') return null;
@@ -165,7 +169,18 @@ export function loadHero(): Hero | null {
       !Array.isArray(v.log) || v.log.some(x => typeof x !== 'string')) return null;
     return {
       ...createHero(v.name, v.heroClass as HeroClass),
-      ...v,
+      level: v.level as number,
+      xp: v.xp as number,
+      gold: v.gold as number,
+      hp: v.hp as number,
+      maxHp: v.maxHp as number,
+      potions: v.potions as number,
+      region: v.region as RegionId,
+      questStarted: v.questStarted === true,
+      questDone: v.questDone === true,
+      scoutDefeated: v.scoutDefeated === true,
+      victories: Number.isSafeInteger(v.victories) && (v.victories ?? -1) >= 0 ? v.victories as number : 0,
+      lastDailyClaim: typeof v.lastDailyClaim === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.lastDailyClaim) ? v.lastDailyClaim : '',
       name: v.name.slice(0, 24).replace(/[<>]/g, ''),
       log: (v.log as string[]).slice(0, 16).map(x => x.slice(0, 250)),
       scrolls: Number.isInteger(v.scrolls) && (v.scrolls ?? 0) >= 0 && (v.scrolls ?? 0) <= 1000 ? v.scrolls as number : 0,
