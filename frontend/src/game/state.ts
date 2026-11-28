@@ -1,3 +1,5 @@
+import { xpFromEngine } from './engine';
+
 export type HeroClass = 'Warrior' | 'Mage' | 'Ranger' | 'Assassin' | 'Cleric' | 'Paladin';
 export type RegionId = 'aureth' | 'moonwood' | 'crypt';
 
@@ -30,7 +32,7 @@ const SAVE_KEY = 'aetherion-character-v1';
 const MAX_LEVEL = 100;
 
 export function xpRequired(level: number): number {
-  return Math.floor(100 * Math.pow(Math.max(1, level), 1.45));
+  return xpFromEngine(level);
 }
 
 export function createHero(name: string, heroClass: HeroClass): Hero {
