@@ -116,3 +116,13 @@ export function sellRelic(hero: Hero): Hero {
   if (hero.region !== 'aureth' || hero.relics < 1) return log(hero, 'Visit the market with a relic to trade.');
   return log({...hero, relics: hero.relics - 1, gold: hero.gold + 45}, 'Sold a relic fragment for 45 gold.');
 }
+
+export function transferGold(hero: Hero, amount: number, direction: 'deposit' | 'withdraw'): Hero {
+  if (hero.region !== 'aureth') return log(hero, 'Visit the Aureth bank.');
+  if (!Number.isSafeInteger(amount) || amount <= 0) return log(hero, 'Invalid transfer amount.');
+  const deposit = direction === 'deposit';
+  if (amount > (deposit ? hero.gold : hero.bankGold)) return log(hero, 'Insufficient funds.');
+  const delta = deposit ? amount : -amount;
+  if (!Number.isSafeInteger(hero.bankGold + delta) || !Number.isSafeInteger(hero.gold - delta)) return log(hero, 'Balance limit reached.');
+  return log({...hero, gold:hero.gold-delta, bankGold:hero.bankGold+delta}, 'Bank transfer: '+amount+' gold '+direction+'.');
+}
