@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap');
 :root{font-family:Inter,system-ui,sans-serif;color:#ede8dc;background:#0b111d;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;min-width:320px;background:radial-gradient(ellipse at 70% -15%,#1c3341 0%,transparent 45%),linear-gradient(#0b111d,#111b24 65%,#0a111a)}button,input,select{font:inherit}
 button{cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
