@@ -68,6 +68,7 @@ export function grant(hero: Hero, xp: number, gold: number): Hero {
 }
 
 export function travel(hero: Hero, region: RegionId): Hero {
+  if (!Object.prototype.hasOwnProperty.call(REGIONS, region)) return message(hero, 'Unknown destination.');
   if (region === 'crypt' && hero.level < 3)
     return message(hero, 'The crypt is too dangerous. Reach level 3 to enter.');
   return message({ ...hero, region }, 'You travel to ' + REGIONS[region].name + '.');
@@ -100,7 +101,8 @@ export function battle(hero: Hero): Hero {
     (hero.weapon === 'Steel Blade' ? 2 : 0) + (hero.faith === 'Aurelion' ? 2 : 0) +
     (hero.skillUnlocked ? 3 : 0);
   const taken = Math.max(3, danger - armor - Math.floor(hero.level / 3));
-  const remaining = Math.max(1, hero.hp - taken);
+  const remaining = Math.max(0, hero.hp - taken);
+  if (remaining === 0) return message({ ...hero, hp: 0 }, 'Defeat against ' + enemy + '. Return to the inn or use a healing item. No rewards earned.');
   let next: Hero = {
     ...hero, hp: remaining, victories: hero.victories + 1,
     scoutDefeated: hero.scoutDefeated || isScout,
@@ -133,7 +135,7 @@ export function rest(hero: Hero): Hero {
 }
 
 export function claimDaily(hero: Hero, date: string): Hero {
-  if (hero.lastDailyClaim === date) return message(hero, 'Today’s guild supply has already been claimed.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || hero.lastDailyClaim >= date) return message(hero, 'Today’s guild supply has already been claimed.');
   return message(grant({ ...hero, lastDailyClaim: date, potions: hero.potions + 1 }, 20, 15),
     'Daily guild supply: +20 XP, +15 gold and one healing potion.');
 }
