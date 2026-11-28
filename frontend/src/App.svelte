@@ -40,9 +40,10 @@
   });
 
   function commit(next: Hero): void {
+    const changed = hero?.region !== next.region;
     hero = next;
     saveHero(next);
-    scene?.setRegion(next.region);
+    if (changed) scene?.setRegion(next.region);
   }
   function act(action: (h: Hero) => Hero): void {
     if (hero) commit(action(hero));
@@ -104,7 +105,7 @@
         {:else}
           <section class="panel character">
             <span class="eyebrow">ADVENTURER PROFILE</span>
-            <div class="character-title"><h2>{hero.name}</h2><span class="rank">F-RANK</span></div>
+            <div class="character-title"><h2>{hero.name}</h2><span class="rank">{hero.guildRank}-RANK</span></div>
             <p>Level {hero.level} {hero.heroClass} · {hero.guildRank}-rank guild · Local save</p>
             <p>Weapon: {hero.weapon} · Faith: {hero.faith} {hero.skillUnlocked ? "· Iron Resolve" : ""}</p>
             <div class="stat-top"><span>Health</span><strong>{hero.hp} / {hero.maxHp}</strong></div>
