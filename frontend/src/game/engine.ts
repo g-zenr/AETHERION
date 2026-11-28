@@ -1,5 +1,3 @@
-import { xpRequired } from './state';
-
 type WasmModule = { xpForLevel: (level: number) => number };
 let nativeModule: WasmModule | null = null;
 let backend: 'prototype' | 'wasm' = 'prototype';
@@ -23,5 +21,5 @@ export function currentBackend(): 'prototype' | 'wasm' {
 }
 
 export function xpFromEngine(level: number): number {
-  return nativeModule?.xpForLevel(level) ?? xpRequired(level);
+  return nativeModule?.xpForLevel(level) ?? Math.floor(100 * Math.pow(Math.max(1, level), 1.45));
 }
