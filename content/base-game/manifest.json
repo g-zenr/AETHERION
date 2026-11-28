@@ -1,0 +1,67 @@
+{
+  "id": "base",
+  "version": "0.1.0",
+  "name": "Aetherion: The Shattered Crown",
+  "startRegion": "base:aureth-village",
+  "regions": [
+    {
+      "id": "base:aureth-village",
+      "name": "Aureth Village",
+      "levelRange": [
+        1,
+        5
+      ],
+      "description": "A small refuge outside the Golden Crown capital."
+    },
+    {
+      "id": "base:moonwood",
+      "name": "Moonwood Edge",
+      "levelRange": [
+        2,
+        8
+      ],
+      "description": "An old trade route now stalked by beasts."
+    },
+    {
+      "id": "base:forgotten-crypt",
+      "name": "Forgotten Crypt",
+      "levelRange": [
+        5,
+        15
+      ],
+      "description": "Sealed ruins beneath the ancient roads."
+    }
+  ],
+  "npcs": [
+    {
+      "id": "base:elira",
+      "name": "Guild Steward Elira",
+      "region": "base:aureth-village"
+    },
+    {
+      "id": "base:tarin",
+      "name": "Tarin the Merchant",
+      "region": "base:aureth-village"
+    }
+  ],
+  "items": [
+    {
+      "id": "base:potion-small",
+      "name": "Healing Potion",
+      "gold": 25,
+      "healing": 35
+    }
+  ],
+  "quests": [
+    {
+      "id": "base:scout-trail",
+      "name": "The Ashbound Trail",
+      "giver": "base:elira",
+      "objective": "Defeat the Ashbound Scout, then return to Elira.",
+      "reward": {
+        "xp": 75,
+        "gold": 50
+      }
+    }
+  ]
+}
