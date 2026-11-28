@@ -10,7 +10,7 @@
   import { currentBackend, loadNativeRules } from './game/engine';
   import {
     buySteelBlade, learnDefensiveSkill, prayAtTemple, buyScroll, readScroll,
-    tradePotion, speakGuard, visitRoyalHall, promoteGuild, runDungeon,
+    tradePotion, sellRelic, speakGuard, visitRoyalHall, promoteGuild, runDungeon,
     FAITHS, type Faith, type DungeonDifficulty
   } from './game/systems';
 
@@ -136,7 +136,7 @@
             <div class="meter"><div class="hp-fill" style:width={(100 * hero.hp / hero.maxHp) + '%'}></div></div>
             <div class="stat-top"><span>Experience</span><strong>{hero.level === 100 ? 'MAX' : hero.xp + ' / ' + xpRequired(hero.level)}</strong></div>
             <div class="meter"><div class="xp-fill" style:width={(hero.level === 100 ? 100 : 100 * hero.xp / xpRequired(hero.level)) + '%'}></div></div>
-            <div class="resource-row"><span>✧ {hero.gold} Gold</span><span>♢ {hero.potions} Potions</span><span>✒ {hero.scrolls} Scrolls</span><span>⚔ {hero.victories} Wins</span></div>
+            <div class="resource-row"><span>✧ {hero.gold} Gold</span><span>♢ {hero.potions} Potions</span><span>✒ {hero.scrolls} Scrolls</span><span>⚔ {hero.victories} Wins</span><span>{hero.relics} Relics</span></div>
           </section>
           <section class="panel">
             <span class="eyebrow">WORLD TRAVEL</span>
@@ -166,6 +166,7 @@
               <button onclick={() => act(learnDefensiveSkill)}>Academy · Iron Resolve · 60g</button>
               <button onclick={() => act(buyScroll)}>Scroll Vendor · 35g</button>
               <button onclick={() => act(readScroll)}>Use Renewal Scroll</button>
+              <button onclick={() => act(sellRelic)}>Market · Sell Relic · +45g</button>
               <button onclick={() => act(tradePotion)}>Market · Sell Potion · +10g</button>
               <button onclick={() => act(promoteGuild)}>Request Guild Promotion</button>
               <button onclick={() => act(speakGuard)}>Speak to Captain Veyne</button>
@@ -183,7 +184,7 @@
           <section class="panel">
             <span class="eyebrow">DUNGEON EXPLORATION</span>
             <h3>The Forgotten Crypt</h3>
-            <p>Prototype encounter tiers. Rooms, boss patterns and actual loot inventory are planned features.</p>
+            <p>Prototype encounter tiers. Relic rewards are saved in your inventory. Rooms and boss patterns are planned features.</p>
             <label for="dungeon-difficulty">Difficulty</label>
             <select id="dungeon-difficulty" bind:value={selectedDifficulty}>
               <option>Easy</option><option>Normal</option><option>Hard</option><option>Nightmare</option>
