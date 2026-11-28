@@ -63,3 +63,19 @@ describe('RPG prototype city systems', () => {
     expect(runDungeon(inCrypt, 'Nightmare').victories).toBe(0);
   });
 });
+
+describe('Advanced guild progression', () => {
+  it('promotes sequentially through all eight ranks', () => {
+    let h = {...createHero('Arin','Warrior'), level:100, victories:350, questDone:true};
+    for (const rank of ['E','D','C','B','A','S','SS']) {
+      h = promoteGuild(h);
+      expect(h.guildRank).toBe(rank);
+    }
+    expect(promoteGuild(h).guildRank).toBe('SS');
+  });
+  it('rejects a lethal dungeon attempt without rewards', () => {
+    const h = {...createHero('Arin','Warrior'), level:3, region:'crypt' as const, hp:18};
+    expect(runDungeon(h,'Easy').gold).toBe(h.gold);
+    expect(runDungeon(h,'Easy').victories).toBe(0);
+  });
+});
